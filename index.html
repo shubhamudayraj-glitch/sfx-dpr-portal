@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shadowfax · DPR Ticket Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Base ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1a6b4a; --green-dark:#145239; --green-light:#e8f5ee; --green-mid:#2a9d6e;
+  --yellow:#f5c518; --red:#e53e3e; --red-light:#fff1f2;
+  --blue:#2563eb; --blue-light:#eff6ff;
+  --purple:#7c3aed; --purple-light:#f5f3ff;
+  --orange:#ea580c; --orange-light:#fff7ed;
+  --bg:#f4f7f5; --card:#ffffff; --border:#e2ede8;
+  --text:#111827; --muted:#6b7280; --subtle:#9ca3af;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);
+  --shadow-lg:0 4px 24px rgba(0,0,0,.12);
+  --radius:10px; --radius-sm:6px; --radius-lg:14px;
+  --font:'DM Sans',sans-serif; --mono:'DM Mono',monospace;
+}
+html{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+body{min-height:100vh}
+button{cursor:pointer;font-family:var(--font)}
+input,textarea,select{font-family:var(--font)}
+a{color:inherit;text-decoration:none}
+
+/* ── Utilities ── */
+.hidden{display:none!important}
+.flex{display:flex}.gap4{gap:4px}.gap8{gap:8px}.gap12{gap:12px}.gap16{gap:16px}
+.items-center{align-items:center}.justify-between{justify-content:space-between}
+.flex-1{flex:1}.wrap{flex-wrap:wrap}
+.fw600{font-weight:600}.fw700{font-weight:700}.fw800{font-weight:800}
+.fs11{font-size:11px}.fs12{font-size:12px}.fs13{font-size:13px}.fs15{font-size:15px}.fs18{font-size:18px}.fs22{font-size:22px}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}
+.w100{width:100%}
+.truncate{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pointer{cursor:pointer}
+.spin{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fade-in{animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── Login Screen ── */
+#login-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#0d4a32 0%,#1a6b4a 50%,#2a9d6e 100%);
+  padding:20px;
+}
+.login-card{
+  background:white;border-radius:20px;padding:40px 36px;width:100%;max-width:420px;
+  box-shadow:0 20px 60px rgba(0,0,0,.25);
+}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.login-tri{width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:20px solid var(--yellow)}
+.login-brand{font-size:22px;font-weight:800;color:var(--green);letter-spacing:.5px}
+.login-tagline{font-size:11px;color:var(--subtle);margin-bottom:28px;padding-left:30px}
+.login-title{font-size:20px;font-weight:800;color:var(--text);margin-bottom:4px}
+.login-sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+.field-label{display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:5px}
+.field-input{
+  width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius);
+  font-size:14px;outline:none;transition:border-color .15s;background:white;color:var(--text);
+}
+.field-input:focus{border-color:var(--green)}
+.field-input.invalid{border-color:var(--red)!important}
+.login-btn{
+  width:100%;margin-top:20px;padding:13px;background:var(--green);color:white;
+  border:none;border-radius:var(--radius);font-size:15px;font-weight:700;
+  letter-spacing:.2px;transition:background .15s;
+}
+.login-btn:hover{background:var(--green-dark)}
+.login-err{margin-top:12px;padding:10px 14px;background:var(--red-light);border:1px solid #fecdd3;border-radius:var(--radius-sm);font-size:12px;color:var(--red)}
+
+/* ── App Shell ── */
+#app{display:none;flex-direction:column;min-height:100vh}
+
+/* ── Top Nav ── */
+.topnav{
+  background:var(--green);color:white;padding:0 24px;height:56px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 8px rgba(0,0,0,.15);position:sticky;top:0;z-index:100;
+}
+.topnav-left{display:flex;align-items:center;gap:10px}
+.nav-tri{width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:14px solid var(--yellow)}
+.nav-brand{font-size:15px;font-weight:800;letter-spacing:.5px}
+.nav-sep{width:1px;height:20px;background:rgba(255,255,255,.25);margin:0 8px}
+.nav-page{font-size:13px;color:rgba(255,255,255,.8)}
+.topnav-right{display:flex;align-items:center;gap:12px}
+.nav-user{font-size:12px;color:rgba(255,255,255,.85)}
+.nav-role{
+  padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;
+  background:rgba(255,255,255,.2);color:white;
+}
+.logout-btn{
+  padding:6px 14px;background:rgba(255,255,255,.15);color:white;
+  border:1px solid rgba(255,255,255,.3);border-radius:6px;font-size:12px;font-weight:600;
+}
+.logout-btn:hover{background:rgba(255,255,255,.25)}
+
+/* ── Main Layout ── */
+.main{padding:24px;max-width:1300px;margin:0 auto;width:100%}
+
+/* ── Stats Row ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{
+  background:var(--card);border-radius:var(--radius-lg);padding:18px 20px;
+  box-shadow:var(--shadow);border:1px solid var(--border);position:relative;overflow:hidden;
+}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-new::before{background:var(--orange)}
+.stat-ack::before{background:var(--blue)}
+.stat-closed::before{background:var(--green)}
+.stat-reopened::before{background:var(--purple)}
+.stat-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.stat-val{font-size:32px;font-weight:800;line-height:1}
+.stat-new .stat-val{color:var(--orange)}
+.stat-ack .stat-val{color:var(--blue)}
+.stat-closed .stat-val{color:var(--green)}
+.stat-reopened .stat-val{color:var(--purple)}
+
+/* ── Toolbar ── */
+.toolbar{
+  display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;
+}
+.filter-select{
+  padding:8px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  font-size:13px;background:white;color:var(--text);outline:none;cursor:pointer;
+  transition:border-color .15s;
+}
+.filter-select:focus{border-color:var(--green)}
+.search-box{
+  flex:1;min-width:180px;padding:8px 12px;border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);font-size:13px;outline:none;background:white;
+  transition:border-color .15s;
+}
+.search-box:focus{border-color:var(--green)}
+.btn-primary{
+  padding:8px 18px;background:var(--green);color:white;border:none;
+  border-radius:var(--radius-sm);font-size:13px;font-weight:700;transition:background .15s;
+}
+.btn-primary:hover{background:var(--green-dark)}
+.btn-outline{
+  padding:8px 16px;background:white;color:var(--green);
+  border:1.5px solid var(--green);border-radius:var(--radius-sm);font-size:13px;font-weight:600;
+  transition:all .15s;
+}
+.btn-outline:hover{background:var(--green-light)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-red{background:var(--red);color:white;border:none;border-radius:var(--radius-sm);padding:6px 14px;font-size:12px;font-weight:700}
+.btn-red:hover{background:#c53030}
+.btn-blue{background:var(--blue);color:white;border:none;border-radius:var(--radius-sm);padding:6px 14px;font-size:12px;font-weight:700}
+.btn-blue:hover{background:#1d4ed8}
+
+/* ── Ticket Table ── */
+.table-wrap{background:var(--card);border-radius:var(--radius-lg);box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--green-light);border-bottom:2px solid var(--border)}
+th{padding:11px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--green);text-align:left;white-space:nowrap}
+td{padding:12px 14px;font-size:13px;border-bottom:1px solid #f3f4f6;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafafa}
+tr.clickable{cursor:pointer}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;border-width:1px;border-style:solid}
+.badge-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.badge-new{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+.badge-new .badge-dot{background:#f97316}
+.badge-ack{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.badge-ack .badge-dot{background:#3b82f6}
+.badge-closed{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+.badge-closed .badge-dot{background:#22c55e}
+.badge-reopened{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe}
+.badge-reopened .badge-dot{background:#8b5cf6}
+.badge-l1{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.badge-central{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+.badge-bi{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe}
+.badge-admin{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+.badge-hub{background:var(--green-light);color:var(--green);border-color:#a7f3d0}
+
+/* ── Empty state ── */
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-icon{font-size:40px;margin-bottom:12px}
+.empty-text{font-size:14px;font-weight:600;color:var(--text)}
+.empty-sub{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* ── Modal Overlay ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;
+  display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;
+}
+.modal{
+  background:white;border-radius:var(--radius-lg);width:100%;max-width:660px;
+  box-shadow:var(--shadow-lg);animation:fadeIn .2s ease;
+}
+.modal-header{
+  padding:20px 24px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal-title{font-size:16px;font-weight:800;color:var(--text)}
+.modal-close{
+  width:32px;height:32px;border-radius:50%;background:#f3f4f6;border:none;
+  font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--muted);
+}
+.modal-close:hover{background:var(--border)}
+.modal-body{padding:20px 24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+
+/* ── Ticket Detail ── */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.detail-item{background:#f9fafb;border-radius:var(--radius-sm);padding:12px 14px}
+.detail-key{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:3px}
+.detail-val{font-size:13px;font-weight:600;color:var(--text)}
+.detail-full{grid-column:1/-1}
+
+/* ── Messages ── */
+.messages-section{margin-top:16px}
+.msg-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.messages-list{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding-right:4px}
+.msg-bubble{padding:10px 14px;border-radius:var(--radius);max-width:85%}
+.msg-bubble.mine{background:var(--green);color:white;align-self:flex-end}
+.msg-bubble.theirs{background:#f3f4f6;color:var(--text);align-self:flex-start}
+.msg-meta{font-size:10px;margin-top:4px;opacity:.7}
+.msg-input-row{display:flex;gap:8px}
+.msg-input{
+  flex:1;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  font-size:13px;outline:none;resize:none;
+}
+.msg-input:focus{border-color:var(--green)}
+.msg-send{
+  padding:9px 16px;background:var(--green);color:white;border:none;
+  border-radius:var(--radius-sm);font-size:13px;font-weight:700;white-space:nowrap;
+}
+.msg-send:hover{background:var(--green-dark)}
+
+/* ── Status Actions ── */
+.status-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+/* ── New Ticket Form ── */
+.form-field{margin-bottom:16px}
+.form-label{display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:5px}
+.req{color:var(--red)}
+.form-input{
+  width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  font-size:13px;outline:none;transition:border-color .15s;background:white;resize:none;
+}
+.form-input:focus{border-color:var(--green)}
+.form-input.invalid{border-color:var(--red)!important}
+.upload-box{
+  border:2px dashed var(--border);border-radius:var(--radius);padding:22px;
+  text-align:center;cursor:pointer;transition:all .2s;background:#fafafa;position:relative;
+}
+.upload-box:hover,.upload-box.has-file{border-color:var(--green);background:var(--green-light);border-style:solid}
+.upload-box input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:none;padding:0}
+.upload-box.invalid{border-color:var(--red)!important;background:var(--red-light)!important}
+
+/* ── Reopen Form ── */
+.reopen-info{background:var(--orange-light);border:1px solid #fed7aa;border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;font-size:12px;color:var(--orange)}
+
+/* ── Loading spinner ── */
+.page-loader{display:flex;align-items:center;justify-content:center;padding:60px;color:var(--muted);gap:10px;font-size:13px}
+.loader-ring{width:22px;height:22px;border:3px solid var(--border);border-top-color:var(--green);border-radius:50%}
+
+/* ── Ticket ID mono ── */
+.ticket-id{font-family:var(--mono);font-size:11px;color:var(--muted);background:#f3f4f6;padding:2px 7px;border-radius:4px}
+
+/* ── Proof link ── */
+.proof-link{color:var(--blue);text-decoration:underline;font-size:12px}
+
+/* ── Section header ── */
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:18px;font-weight:800;color:var(--text)}
+.section-sub{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* ── Toast ── */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  padding:12px 18px;border-radius:var(--radius);font-size:13px;font-weight:600;
+  color:white;box-shadow:var(--shadow-lg);animation:fadeIn .2s ease;
+}
+.toast-success{background:var(--green)}
+.toast-error{background:var(--red)}
+
+/* ── Responsive ── */
+@media(max-width:768px){
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .main{padding:16px}
+  .topnav{padding:0 16px}
+  .detail-grid{grid-template-columns:1fr}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .nav-user{display:none}
+}
+@media(max-width:480px){
+  .stats-row{grid-template-columns:1fr 1fr}
+  .stat-val{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div id="login-screen">
+  <div class="login-card fade-in">
+    <div class="login-logo">
+      <div class="login-tri"></div>
+      <span class="login-brand">SHADOWFAX</span>
+    </div>
+    <div class="login-tagline">Think ahead!</div>
+    <div class="login-title">DPR Ticket Portal</div>
+    <div class="login-sub">Enter your email to access your tickets</div>
+    <div>
+      <label class="field-label">Email address</label>
+      <input id="login-email" class="field-input" type="email" placeholder="you@shadowfax.in" autocomplete="email">
+    </div>
+    <button class="login-btn" onclick="doLogin()">
+      <span id="login-btn-text">Sign In →</span>
+    </button>
+    <div id="login-err" class="login-err hidden"></div>
+  </div>
+</div>
+
+<!-- ═══════════ APP ═══════════ -->
+<div id="app">
+
+  <!-- Top Nav -->
+  <nav class="topnav">
+    <div class="topnav-left">
+      <div class="nav-tri"></div>
+      <span class="nav-brand">SHADOWFAX</span>
+      <div class="nav-sep"></div>
+      <span class="nav-page">DPR Ticket Portal</span>
+    </div>
+    <div class="topnav-right">
+      <span class="nav-user" id="nav-email"></span>
+      <span class="nav-role" id="nav-role"></span>
+      <button class="logout-btn" onclick="doLogout()">Sign out</button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Stats -->
+    <div class="stats-row" id="stats-row">
+      <div class="stat-card stat-new"><div class="stat-label">New Tickets</div><div class="stat-val" id="stat-new">—</div></div>
+      <div class="stat-card stat-ack"><div class="stat-label">Acknowledged</div><div class="stat-val" id="stat-ack">—</div></div>
+      <div class="stat-card stat-closed"><div class="stat-label">Closed</div><div class="stat-val" id="stat-closed">—</div></div>
+      <div class="stat-card stat-reopened"><div class="stat-label">Reopened</div><div class="stat-val" id="stat-reopened">—</div></div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="section-hdr">
+      <div>
+        <div class="section-title">Tickets</div>
+        <div class="section-sub" id="ticket-count-label">Loading...</div>
+      </div>
+      <button class="btn-primary" onclick="openNewTicketModal()" id="btn-new-ticket">+ New Ticket</button>
+    </div>
+
+    <div class="toolbar">
+      <input class="search-box" id="search-box" placeholder="🔍  Search by hub, email, type..." oninput="renderTable()">
+      <select class="filter-select" id="filter-status" onchange="renderTable()">
+        <option value="">All Statuses</option>
+        <option>New</option><option>Acknowledged</option><option>Closed</option><option>Reopened</option>
+      </select>
+      <select class="filter-select" id="filter-team" onchange="renderTable()">
+        <option value="">All Teams</option>
+        <option>L1 Support Team</option><option>Central Team</option><option>BI Team (SPNA)</option>
+      </select>
+      <select class="filter-select" id="filter-type" onchange="renderTable()">
+        <option value="">All Types</option>
+        <option>Change Email ID</option><option>Change Hub Assignment</option>
+        <option>Need Support from Central Team</option><option>Data Incorrect</option>
+      </select>
+      <button class="btn-outline btn-sm" onclick="clearFilters()">Clear</button>
+      <button class="btn-outline btn-sm" onclick="loadTickets()">↻ Refresh</button>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <table id="tickets-table">
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Hub</th>
+              <th>Type</th>
+              <th>Team</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th>Last Updated</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tickets-tbody">
+            <tr><td colspan="8"><div class="page-loader"><div class="loader-ring spin"></div> Loading tickets...</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ═══════════ TICKET DETAIL MODAL ═══════════ -->
+<div class="modal-overlay hidden" id="modal-detail">
+  <div class="modal fade-in">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="detail-type">Ticket Detail</div>
+        <div style="margin-top:4px" id="detail-id-badge"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-detail')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Detail fields -->
+      <div class="detail-grid" id="detail-grid"></div>
+
+      <!-- Status actions (for team members) -->
+      <div id="status-actions-section" class="hidden">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Update Status</div>
+        <div class="status-actions" id="status-actions"></div>
+      </div>
+
+      <!-- Reopen section (for hub users, only when closed) -->
+      <div id="reopen-section" class="hidden" style="margin-top:12px">
+        <div class="reopen-info">⚠️ This ticket is closed. You can reopen it if the issue persists.</div>
+        <div class="form-field">
+          <label class="form-label">Reason for reopening <span class="req">*</span></label>
+          <textarea class="form-input" id="reopen-reason" rows="2" placeholder="Describe why you are reopening this ticket..."></textarea>
+        </div>
+        <button class="btn-red" onclick="doReopen()">Reopen Ticket</button>
+      </div>
+
+      <!-- Messages -->
+      <div class="messages-section">
+        <div class="msg-title">💬 Messages</div>
+        <div class="messages-list" id="messages-list">
+          <div style="text-align:center;color:var(--subtle);font-size:12px;padding:20px">Loading messages...</div>
+        </div>
+        <div class="msg-input-row">
+          <textarea class="msg-input" id="msg-input" rows="1" placeholder="Type a message..." style="resize:none;height:40px"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+          <button class="msg-send" onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ NEW TICKET MODAL ═══════════ -->
+<div class="modal-overlay hidden" id="modal-new-ticket">
+  <div class="modal fade-in">
+    <div class="modal-header">
+      <div class="modal-title">Submit New Ticket</div>
+      <button class="modal-close" onclick="closeModal('modal-new-ticket')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="form-field">
+        <label class="form-label">Issue Type <span class="req">*</span></label>
+        <select class="form-input" id="nt-type" onchange="updateNewTicketForm()">
+          <option value="">Select issue type...</option>
+          <option>Change Email ID</option>
+          <option>Change Hub Assignment</option>
+          <option>Need Support from Central Team</option>
+          <option>Data Incorrect</option>
+        </select>
+      </div>
+
+      <!-- Dynamic fields injected here -->
+      <div id="nt-dynamic"></div>
+
+      <div class="form-field">
+        <label class="form-label">Hub Name <span class="req">*</span></label>
+        <input class="form-input" id="nt-hub" type="text" placeholder="e.g. BLR_RTNagar_N">
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modal-new-ticket')">Cancel</button>
+      <button class="btn-primary" id="nt-submit-btn" onclick="submitNewTicket()">Submit Ticket →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TOAST ═══════════ -->
+<div id="toast" class="toast hidden"></div>
+
+<script>
+// =============================================================================
+// CONFIG — set your Apps Script deployment URL here
+// =============================================================================
+const API_URL = "https://script.google.com/macros/s/AKfycbyrElV5skcumJhEBxcM988G7xfX0EK7TcJlpKd1yU8ji6i-0Br1srz7Y4rlfuVriIPyaQ/exec"
+// e.g. "https://script.google.com/macros/s/AKfy.../exec"
+
+// =============================================================================
+// STATE
+// =============================================================================
+let currentUser   = null;
+let allTickets    = [];
+let currentTicket = null;
+let proofB64      = "";
+let proofFile     = null;
+let proofMime     = "";
+
+// =============================================================================
+// HELPERS
+// =============================================================================
+function $(id) { return document.getElementById(id); }
+
+function showToast(msg, type = "success") {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast toast-" + type;
+  t.classList.remove("hidden");
+  setTimeout(() => t.classList.add("hidden"), 3500);
+}
+
+function openModal(id)  { $(id).classList.remove("hidden"); }
+function closeModal(id) { $(id).classList.add("hidden"); }
+
+async function apiGet(params) {
+  const url = API_URL + "?" + new URLSearchParams(params).toString();
+  const r = await fetch(url);
+  return r.json();
+}
+
+async function apiPost(params, fileParams) {
+  const fd = new FormData();
+  Object.entries(params).forEach(([k, v]) => fd.append(k, v));
+  if (fileParams) Object.entries(fileParams).forEach(([k, v]) => fd.append(k, v));
+  const r = await fetch(API_URL, { method: "POST", body: fd });
+  return r.json();
+}
+
+function fmtDate(d) {
+  if (!d) return "—";
+  const s = String(d);
+  if (!s.trim()) return "—";
+  return s;
+}
+
+function statusBadge(s) {
+  const map = {
+    "New":          "badge-new",
+    "Acknowledged": "badge-ack",
+    "Closed":       "badge-closed",
+    "Reopened":     "badge-reopened"
+  };
+  const cls = map[s] || "badge-new";
+  return `<span class="badge ${cls}"><span class="badge-dot"></span>${s || "New"}</span>`;
+}
+
+function teamBadge(t) {
+  const map = {
+    "L1 Support Team":  "badge-l1",
+    "Central Team":     "badge-central",
+    "BI Team (SPNA)":   "badge-bi"
+  };
+  const cls = map[t] || "badge-hub";
+  return `<span class="badge ${cls}">${t || "—"}</span>`;
+}
+
+function roleBadge(r) {
+  const labels = { admin:"Admin", l1:"L1 Support", central:"Central Team", bi:"BI Team", hub:"Hub" };
+  const clsMap = { admin:"badge-admin", l1:"badge-l1", central:"badge-central", bi:"badge-bi", hub:"badge-hub" };
+  return `<span class="badge ${clsMap[r] || "badge-hub"}">${labels[r] || r}</span>`;
+}
+
+// =============================================================================
+// AUTH
+// =============================================================================
+async function doLogin() {
+  const email = $("login-email").value.trim().toLowerCase();
+  if (!email) { $("login-email").classList.add("invalid"); return; }
+  $("login-email").classList.remove("invalid");
+  $("login-btn-text").innerHTML = '<span class="loader-ring spin" style="display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:white;border-radius:50%;vertical-align:middle;margin-right:6px"></span>Signing in...';
+  $("login-err").classList.add("hidden");
+
+  try {
+    const res = await apiGet({ action: "login", email });
+    if (res.ok) {
+      currentUser = res.user;
+      localStorage.setItem("sfx_user", JSON.stringify(currentUser));
+      bootApp();
+    } else {
+      showLoginError("Unable to sign in. Please check your email.");
+    }
+  } catch(e) {
+    showLoginError("Connection error. Please try again.");
+  }
+  $("login-btn-text").textContent = "Sign In →";
+}
+
+function showLoginError(msg) {
+  $("login-err").textContent = msg;
+  $("login-err").classList.remove("hidden");
+  $("login-btn-text").textContent = "Sign In →";
+}
+
+function doLogout() {
+  currentUser = null;
+  allTickets  = [];
+  localStorage.removeItem("sfx_user");
+  $("app").style.display = "none";
+  $("login-screen").style.display = "flex";
+  $("login-email").value = "";
+}
+
+$("login-email").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+
+// =============================================================================
+// BOOT
+// =============================================================================
+function bootApp() {
+  $("login-screen").style.display = "none";
+  $("app").style.display = "flex";
+  $("app").style.flexDirection = "column";
+
+  $("nav-email").textContent = currentUser.email;
+  $("nav-role").innerHTML = roleBadge(currentUser.role);
+
+  // Hide "New Ticket" for non-hub roles (they don't submit tickets)
+  const isTeam = ["admin","l1","central","bi"].includes(currentUser.role);
+  if (isTeam) $("btn-new-ticket").classList.add("hidden");
+
+  // Hide team filter for non-admin
+  if (!["admin"].includes(currentUser.role)) {
+    $("filter-team").classList.add("hidden");
+  }
+
+  loadTickets();
+  loadStats();
+}
+
+// Auto-login if session stored
+window.addEventListener("load", () => {
+  const stored = localStorage.getItem("sfx_user");
+  if (stored) {
+    try {
+      currentUser = JSON.parse(stored);
+      bootApp();
+    } catch(e) { localStorage.removeItem("sfx_user"); }
+  }
+});
+
+// =============================================================================
+// TICKETS
+// =============================================================================
+async function loadTickets() {
+  const tbody = $("tickets-tbody");
+  tbody.innerHTML = `<tr><td colspan="8"><div class="page-loader"><div class="loader-ring spin"></div> Loading...</div></td></tr>`;
+
+  try {
+    const params = { action: "get_tickets", email: currentUser.email };
+    const status = $("filter-status").value;
+    const team   = $("filter-team").value;
+    const type   = $("filter-type").value;
+    if (status) params.status = status;
+    if (team)   params.team   = team;
+    if (type)   params.type   = type;
+
+    const res = await apiGet(params);
+    if (res.ok) {
+      allTickets = res.tickets || [];
+      renderTable();
+      loadStats();
+    } else {
+      tbody.innerHTML = `<tr><td colspan="8"><div class="empty"><div class="empty-icon">⚠️</div><div class="empty-text">Error loading tickets</div><div class="empty-sub">${res.error||""}</div></div></td></tr>`;
+    }
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty"><div class="empty-icon">📡</div><div class="empty-text">Connection error</div><div class="empty-sub">Check your API URL in config</div></div></td></tr>`;
+  }
+}
+
+async function loadStats() {
+  try {
+    const res = await apiGet({ action: "get_stats", email: currentUser.email });
+    if (res.ok) {
+      $("stat-new").textContent      = res.stats.new;
+      $("stat-ack").textContent      = res.stats.acknowledged;
+      $("stat-closed").textContent   = res.stats.closed;
+      $("stat-reopened").textContent = res.stats.reopened;
+    }
+  } catch(e) {}
+}
+
+function renderTable() {
+  const q      = ($("search-box").value || "").toLowerCase();
+  const status = $("filter-status").value;
+  const team   = $("filter-team").value;
+  const type   = $("filter-type").value;
+
+  let rows = allTickets.filter(t => {
+    if (status && t["Status"] !== status) return false;
+    if (team   && t["Team"]   !== team)   return false;
+    if (type   && t["Type"]   !== type)   return false;
+    if (q) {
+      const hay = [t["Hub"],t["Submitter Email"],t["Type"],t["Ticket ID"],t["Field1 Value"],t["Field2 Value"]].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  $("ticket-count-label").textContent = rows.length + " ticket" + (rows.length !== 1 ? "s" : "");
+
+  const tbody = $("tickets-tbody");
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty"><div class="empty-icon">🎉</div><div class="empty-text">No tickets found</div><div class="empty-sub">Try adjusting your filters</div></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map(t => `
+    <tr class="clickable" onclick="openDetail(${JSON.stringify(t["Ticket ID"]).replace(/"/g,"&quot;")})">
+      <td><span class="ticket-id">${(t["Ticket ID"]||"").substring(0,20)}</span></td>
+      <td><span class="fw600">${t["Hub"]||"—"}</span></td>
+      <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t["Type"]||"—"}</td>
+      <td>${teamBadge(t["Team"])}</td>
+      <td>${statusBadge(t["Status"]||"New")}</td>
+      <td style="color:var(--muted);font-size:12px">${fmtDate(t["Timestamp"])}</td>
+      <td style="color:var(--muted);font-size:12px">${fmtDate(t["Last Updated"])}</td>
+      <td><button class="btn-outline btn-sm" onclick="event.stopPropagation();openDetail('${t["Ticket ID"]}')">View</button></td>
+    </tr>
+  `).join("");
+}
+
+function clearFilters() {
+  $("search-box").value = "";
+  $("filter-status").value = "";
+  $("filter-team").value = "";
+  $("filter-type").value = "";
+  renderTable();
+}
+
+// =============================================================================
+// TICKET DETAIL MODAL
+// =============================================================================
+async function openDetail(ticketId) {
+  currentTicket = allTickets.find(t => t["Ticket ID"] === ticketId);
+  if (!currentTicket) return;
+  const t = currentTicket;
+
+  $("detail-type").textContent = t["Type"] || "Ticket Detail";
+  $("detail-id-badge").innerHTML = `<span class="ticket-id">${t["Ticket ID"]}</span> ${teamBadge(t["Team"])} ${statusBadge(t["Status"]||"New")}`;
+
+  // Detail grid
+  const items = [
+    ["Hub", t["Hub"]],
+    ["Submitted By", t["Submitter Email"]],
+    [t["Field1 Label"]||"Field 1", t["Field1 Value"]],
+    [t["Field2 Label"]||"", t["Field2 Value"]],
+    ["Created", fmtDate(t["Timestamp"])],
+    ["Last Updated", fmtDate(t["Last Updated"])],
+    t["Reopen Count"] > 0 ? ["Reopen Count", t["Reopen Count"]] : null,
+    t["Reopen Reason"] ? ["Reopen Reason", t["Reopen Reason"]] : null,
+  ].filter(Boolean);
+
+  $("detail-grid").innerHTML = items.map(([k, v]) => v ? `
+    <div class="detail-item">
+      <div class="detail-key">${k}</div>
+      <div class="detail-val">${v}</div>
+    </div>` : ""
+  ).join("") + (t["Proof (Drive Link)"] ? `
+    <div class="detail-item detail-full">
+      <div class="detail-key">Proof</div>
+      <div class="detail-val"><a class="proof-link" href="${t["Proof (Drive Link)"]}" target="_blank">📎 View uploaded proof</a></div>
+    </div>` : "");
+
+  // Status actions for team members
+  const isTeam = ["admin","l1","central","bi"].includes(currentUser.role);
+  const statusActionsSection = $("status-actions-section");
+  const actionsDiv = $("status-actions");
+
+  if (isTeam) {
+    statusActionsSection.classList.remove("hidden");
+    const curStatus = t["Status"] || "New";
+    let btns = "";
+    if (curStatus === "New" || curStatus === "Reopened") {
+      btns += `<button class="btn-blue" onclick="updateStatus('Acknowledged')">✓ Acknowledge</button>`;
+    }
+    if (curStatus !== "Closed") {
+      btns += `<button class="btn-primary btn-sm" style="margin-left:4px" onclick="updateStatus('Closed')">✔ Close Ticket</button>`;
+    }
+    if (curStatus === "Closed") {
+      btns += `<span style="font-size:12px;color:var(--muted)">Ticket is closed.</span>`;
+    }
+    actionsDiv.innerHTML = btns;
+  } else {
+    statusActionsSection.classList.add("hidden");
+  }
+
+  // Reopen section for hub users
+  const reopenSection = $("reopen-section");
+  if (currentUser.role === "hub" && (t["Status"] === "Closed")) {
+    reopenSection.classList.remove("hidden");
+    $("reopen-reason").value = "";
+  } else {
+    reopenSection.classList.add("hidden");
+  }
+
+  // Load messages
+  loadMessages(ticketId);
+  openModal("modal-detail");
+}
+
+async function loadMessages(ticketId) {
+  const list = $("messages-list");
+  list.innerHTML = `<div style="text-align:center;color:var(--subtle);font-size:12px;padding:20px">Loading...</div>`;
+  try {
+    const res = await apiGet({ action: "get_messages", ticket_id: ticketId });
+    const msgs = res.messages || [];
+    if (!msgs.length) {
+      list.innerHTML = `<div style="text-align:center;color:var(--subtle);font-size:12px;padding:20px">No messages yet. Start the conversation.</div>`;
+      return;
+    }
+    list.innerHTML = msgs.map(m => {
+      const mine = (m["Sender Email"]||"").toLowerCase() === currentUser.email.toLowerCase();
+      return `<div class="msg-bubble ${mine ? "mine" : "theirs"}">
+        <div style="font-size:13px">${escapeHtml(m["Message"])}</div>
+        <div class="msg-meta">${m["Sender Email"]} · ${fmtDate(m["Timestamp"])}</div>
+      </div>`;
+    }).join("");
+    list.scrollTop = list.scrollHeight;
+  } catch(e) {
+    list.innerHTML = `<div style="text-align:center;color:var(--red);font-size:12px;padding:20px">Error loading messages</div>`;
+  }
+}
+
+function escapeHtml(s) {
+  return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+async function sendMessage() {
+  const input = $("msg-input");
+  const msg   = input.value.trim();
+  if (!msg || !currentTicket) return;
+  input.value = "";
+
+  try {
+    const res = await apiPost({
+      action:       "send_message",
+      ticket_id:    currentTicket["Ticket ID"],
+      sender_email: currentUser.email,
+      message:      msg
+    });
+    if (res.ok) {
+      loadMessages(currentTicket["Ticket ID"]);
+    } else {
+      showToast("Failed to send message", "error");
+    }
+  } catch(e) {
+    showToast("Error sending message", "error");
+  }
+}
+
+async function updateStatus(newStatus) {
+  if (!currentTicket) return;
+  try {
+    const res = await apiPost({
+      action:       "update_status",
+      ticket_id:    currentTicket["Ticket ID"],
+      status:       newStatus,
+      agent_email:  currentUser.email
+    });
+    if (res.ok) {
+      showToast("Status updated to " + newStatus);
+      closeModal("modal-detail");
+      loadTickets();
+    } else {
+      showToast(res.error || "Failed to update", "error");
+    }
+  } catch(e) {
+    showToast("Error updating status", "error");
+  }
+}
+
+async function doReopen() {
+  const reason = $("reopen-reason").value.trim();
+  if (!reason) { $("reopen-reason").classList.add("invalid"); return; }
+  $("reopen-reason").classList.remove("invalid");
+  if (!currentTicket) return;
+
+  try {
+    const res = await apiPost({
+      action:    "reopen_ticket",
+      ticket_id: currentTicket["Ticket ID"],
+      email:     currentUser.email,
+      reason:    reason
+    });
+    if (res.ok) {
+      showToast("Ticket reopened successfully");
+      closeModal("modal-detail");
+      loadTickets();
+    } else {
+      showToast(res.error || "Failed to reopen", "error");
+    }
+  } catch(e) {
+    showToast("Error reopening ticket", "error");
+  }
+}
+
+// =============================================================================
+// NEW TICKET MODAL
+// =============================================================================
+function openNewTicketModal() {
+  $("nt-type").value = "";
+  $("nt-dynamic").innerHTML = "";
+  $("nt-hub").value = "";
+  proofB64 = ""; proofFile = null; proofMime = "";
+  // Pre-fill hub from email if possible
+  openModal("modal-new-ticket");
+}
+
+function updateNewTicketForm() {
+  const type = $("nt-type").value;
+  const dyn  = $("nt-dynamic");
+  dyn.innerHTML = "";
+
+  if (!type) return;
+
+  if (type === "Change Email ID") {
+    dyn.innerHTML = `
+      <div class="form-field">
+        <label class="form-label">New email address <span class="req">*</span></label>
+        <input class="form-input" id="nt-f1" type="email" placeholder="new.email@shadowfax.in">
+      </div>`;
+  } else if (type === "Change Hub Assignment") {
+    dyn.innerHTML = `
+      <div class="form-field">
+        <label class="form-label">New hub name <span class="req">*</span></label>
+        <input class="form-input" id="nt-f1" type="text" placeholder="e.g. BLR_Whitefield_E">
+      </div>`;
+  } else if (type === "Need Support from Central Team") {
+    dyn.innerHTML = `
+      <div class="form-field">
+        <label class="form-label">Describe the issue <span class="req">*</span></label>
+        <textarea class="form-input" id="nt-f1" rows="3" placeholder="Describe your operational issue..."></textarea>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Priority</label>
+        <select class="form-input" id="nt-f2">
+          <option value="">Select priority...</option>
+          <option>Low — General query</option>
+          <option>Medium — Affects today's performance</option>
+          <option>High — Urgent, needs immediate action</option>
+        </select>
+      </div>`;
+  } else if (type === "Data Incorrect") {
+    dyn.innerHTML = `
+      <div class="form-field">
+        <label class="form-label">What data looks incorrect? <span class="req">*</span></label>
+        <textarea class="form-input" id="nt-f1" rows="3" placeholder="e.g. DSR% shows 45% but actual deliveries are higher..."></textarea>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Upload proof <span class="req">*</span> <span style="font-weight:400;color:var(--subtle)">(screenshot or photo, max 5MB)</span></label>
+        <div class="upload-box" id="nt-upload-box">
+          <input type="file" id="nt-proof-input" accept="image/*,.pdf" onchange="handleProof(event)">
+          <div style="font-size:26px;margin-bottom:6px">📎</div>
+          <div style="font-size:12px;color:var(--muted)">Click to upload screenshot or photo</div>
+          <div style="font-size:11px;color:var(--subtle);margin-top:3px">JPG, PNG, PDF — max 5 MB</div>
+          <div id="nt-upload-name" style="font-size:12px;font-weight:700;color:var(--green);margin-top:6px;display:none"></div>
+          <img id="nt-upload-preview" src="" alt="" style="max-width:100%;max-height:120px;border-radius:6px;margin-top:8px;display:none;object-fit:contain">
+        </div>
+      </div>`;
+  }
+}
+
+function handleProof(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { alert("File too large. Max 5 MB."); event.target.value = ""; return; }
+  proofFile = file; proofMime = file.type;
+  const box = $("nt-upload-box");
+  const nameEl = $("nt-upload-name");
+  const previewEl = $("nt-upload-preview");
+  if (box) { box.classList.add("has-file"); box.classList.remove("invalid"); }
+  if (nameEl) { nameEl.textContent = "✅ " + file.name + " (" + (file.size/1024).toFixed(0) + " KB)"; nameEl.style.display = "block"; }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    proofB64 = ev.target.result.split(",")[1];
+    if (file.type.startsWith("image/") && previewEl) { previewEl.src = ev.target.result; previewEl.style.display = "block"; }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function submitNewTicket() {
+  const type = $("nt-type").value;
+  const hub  = ($("nt-hub") ? $("nt-hub").value.trim() : "");
+  const f1El = $("nt-f1");
+  const f2El = $("nt-f2");
+  const f1   = f1El ? f1El.value.trim() : "";
+  const f2   = f2El ? f2El.value.trim() : "";
+
+  // Validate
+  let valid = true;
+  if (!type) { $("nt-type").classList.add("invalid"); valid = false; } else $("nt-type").classList.remove("invalid");
+  if (!hub)  { $("nt-hub").classList.add("invalid");  valid = false; } else $("nt-hub").classList.remove("invalid");
+  if (f1El && !f1) { f1El.classList.add("invalid"); valid = false; } else if (f1El) f1El.classList.remove("invalid");
+
+  // Proof required for Data Incorrect
+  if (type === "Data Incorrect" && !proofB64) {
+    const box = $("nt-upload-box");
+    if (box) box.classList.add("invalid");
+    valid = false;
+  }
+
+  if (!valid) return;
+
+  const labelMap = {
+    "Change Email ID":               ["New Email", ""],
+    "Change Hub Assignment":         ["New Hub", ""],
+    "Need Support from Central Team":["Issue", "Priority"],
+    "Data Incorrect":                ["Description", ""]
+  };
+  const lbl = labelMap[type] || ["Field 1", "Field 2"];
+
+  const btn = $("nt-submit-btn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loader-ring spin" style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:white;border-radius:50%;vertical-align:middle;margin-right:6px"></span>Submitting...';
+
+  try {
+    const params = {
+      action:        "create_ticket",
+      email:         currentUser.email,
+      hub:           hub,
+      bucket:        type,
+      field1_label:  lbl[0],
+      field1_value:  f1,
+      field2_label:  lbl[1],
+      field2_value:  f2
+    };
+    const fileParams = proofB64 ? { proof_data: proofB64, proof_name: proofFile.name, proof_mime: proofMime } : null;
+    const res = await apiPost(params, fileParams);
+
+    if (res.ok) {
+      showToast("Ticket submitted! ID: " + (res.ticket_id||"").substring(0,16));
+      closeModal("modal-new-ticket");
+      loadTickets();
+    } else {
+      showToast(res.error || "Submission failed", "error");
+    }
+  } catch(e) {
+    showToast("Error submitting ticket", "error");
+  }
+
+  btn.disabled = false;
+  btn.textContent = "Submit Ticket →";
+}
+
+// Close modal on overlay click
+document.querySelectorAll(".modal-overlay").forEach(overlay => {
+  overlay.addEventListener("click", e => {
+    if (e.target === overlay) overlay.classList.add("hidden");
+  });
+});
+</script>
+</body>
+</html>
